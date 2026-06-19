@@ -32,6 +32,15 @@ import {
   getBitbucketBranches,
   getBitbucketCommits,
 } from "./src/tools/bitbucket.js";
+import {
+  sonarTools,
+  getSonarProjects,
+  getSonarProjectMeasures,
+  getSonarQualityGate,
+  getSonarIssues,
+  getSonarHotspots,
+  getSonarIssue,
+} from "./src/tools/sonar.js";
 
 const server = new Server(
   {
@@ -88,6 +97,7 @@ const tools = [
   ...jiraTools,
   ...jiraWriteTools,
   ...bitbucketTools,
+  ...sonarTools,
 ];
 
 server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -156,6 +166,31 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return await getBitbucketBranches(args.projectKey, args.repoSlug, args.filterText, args.limit);
       case "getBitbucketCommits":
         return await getBitbucketCommits(args.projectKey, args.repoSlug, args.branch, args.limit);
+
+      // SonarQube
+      case "getSonarProjects":
+        return await getSonarProjects(args.query, args.pageSize, args.page);
+      case "getSonarProjectMeasures":
+        return await getSonarProjectMeasures(args.projectKey, args.metricKeys);
+      case "getSonarQualityGate":
+        return await getSonarQualityGate(args.projectKey);
+      case "getSonarIssues":
+        return await getSonarIssues(
+          args.projectKey,
+          args.severities,
+          args.types,
+          args.statuses,
+          args.resolved,
+          args.pageSize,
+          args.page,
+          args.issueStatuses,
+          args.pullRequest,
+          args.branch
+        );
+      case "getSonarHotspots":
+        return await getSonarHotspots(args.projectKey, args.status, args.pageSize, args.page);
+      case "getSonarIssue":
+        return await getSonarIssue(args.issueKey);
 
       default:
         throw new Error(`Unknown tool: ${name}`);

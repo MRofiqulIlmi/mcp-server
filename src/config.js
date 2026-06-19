@@ -7,6 +7,8 @@ export const JIRA_BASE_URL = process.env.JIRA_BASE_URL;
 export const JIRA_PAT = process.env.JIRA_PAT;
 export const BITBUCKET_BASE_URL = process.env.BITBUCKET_BASE_URL;
 export const BITBUCKET_PAT = process.env.BITBUCKET_PAT;
+export const SONAR_BASE_URL = process.env.SONAR_BASE_URL;
+export const SONAR_TOKEN = process.env.SONAR_TOKEN;
 
 export const httpsAgent = new https.Agent({
   rejectUnauthorized: false,
@@ -83,6 +85,31 @@ export async function jiraWrite(endpoint, method = "POST", body = null) {
 
   if (res.status === 204) {
     return { success: true };
+  }
+
+  return await res.json();
+}
+
+export async function sonarFetch(endpoint) {
+  if (!SONAR_BASE_URL || !SONAR_TOKEN) {
+    throw new Error("Missing SONAR_BASE_URL or SONAR_TOKEN in environment variables");
+  }
+
+  const auth = Buffer.from(`${SONAR_TOKEN}:`).toString("base64");
+  const url = `${SONAR_BASE_URL}/api${endpoint}`;
+
+  const res = await fetch(url, {
+    method: "GET",
+    headers: {
+      Authorization: `Basic ${auth}`,
+      "Content-Type": "application/json",
+    },
+    agent: url.startsWith("https:") ? httpsAgent : undefined,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Sonar error ${res.status}: ${text}`);
   }
 
   return await res.json();
