@@ -136,3 +136,41 @@ export async function bitbucketFetch(endpoint) {
 
   return await res.json();
 }
+
+export async function bitbucketWrite(endpoint, method = "POST", body = null, apiPrefix = "/rest/api/1.0") {
+  if (!BITBUCKET_BASE_URL || !BITBUCKET_PAT) {
+    throw new Error("Missing BITBUCKET_BASE_URL or BITBUCKET_PAT in environment variables");
+  }
+
+  const options = {
+    method,
+    headers: {
+      Authorization: `Bearer ${BITBUCKET_PAT}`,
+      "Content-Type": "application/json",
+    },
+    agent: httpsAgent,
+  };
+
+  if (body) {
+    options.body = JSON.stringify(body);
+  }
+
+  const res = await fetch(`${BITBUCKET_BASE_URL}${apiPrefix}${endpoint}`, options);
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Bitbucket error ${res.status}: ${text}`);
+  }
+
+  if (res.status === 204) {
+    return { success: true };
+  }
+
+  const text = await res.text();
+  if (!text) return { success: true };
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { success: true, raw: text };
+  }
+}

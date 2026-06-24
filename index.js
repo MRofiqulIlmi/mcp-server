@@ -33,6 +33,15 @@ import {
   getBitbucketCommits,
 } from "./src/tools/bitbucket.js";
 import {
+  bitbucketWriteTools,
+  createBitbucketPullRequest,
+  addBitbucketPullRequestComment,
+  mergeBitbucketPullRequest,
+  declineBitbucketPullRequest,
+  approveBitbucketPullRequest,
+  createBitbucketBranch,
+} from "./src/tools/bitbucketWrite.js";
+import {
   sonarTools,
   getSonarProjects,
   getSonarProjectMeasures,
@@ -97,6 +106,7 @@ const tools = [
   ...jiraTools,
   ...jiraWriteTools,
   ...bitbucketTools,
+  ...bitbucketWriteTools,
   ...sonarTools,
 ];
 
@@ -166,6 +176,54 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return await getBitbucketBranches(args.projectKey, args.repoSlug, args.filterText, args.limit);
       case "getBitbucketCommits":
         return await getBitbucketCommits(args.projectKey, args.repoSlug, args.branch, args.limit);
+
+      // Bitbucket (write)
+      case "createBitbucketPullRequest":
+        return await createBitbucketPullRequest(
+          args.projectKey,
+          args.repoSlug,
+          args.title,
+          args.description,
+          args.fromBranch,
+          args.toBranch,
+          args.reviewers
+        );
+      case "addBitbucketPullRequestComment":
+        return await addBitbucketPullRequestComment(
+          args.projectKey,
+          args.repoSlug,
+          args.pullRequestId,
+          args.text
+        );
+      case "mergeBitbucketPullRequest":
+        return await mergeBitbucketPullRequest(
+          args.projectKey,
+          args.repoSlug,
+          args.pullRequestId,
+          args.version,
+          args.message
+        );
+      case "declineBitbucketPullRequest":
+        return await declineBitbucketPullRequest(
+          args.projectKey,
+          args.repoSlug,
+          args.pullRequestId,
+          args.version
+        );
+      case "approveBitbucketPullRequest":
+        return await approveBitbucketPullRequest(
+          args.projectKey,
+          args.repoSlug,
+          args.pullRequestId
+        );
+      case "createBitbucketBranch":
+        return await createBitbucketBranch(
+          args.projectKey,
+          args.repoSlug,
+          args.name,
+          args.startPoint,
+          args.message
+        );
 
       // SonarQube
       case "getSonarProjects":
