@@ -35,6 +35,7 @@ import {
 import {
   bitbucketWriteTools,
   createBitbucketPullRequest,
+  updateBitbucketPullRequest,
   addBitbucketPullRequestComment,
   mergeBitbucketPullRequest,
   declineBitbucketPullRequest,
@@ -187,6 +188,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           args.fromBranch,
           args.toBranch,
           args.reviewers
+        );
+      case "updateBitbucketPullRequest":
+        return await updateBitbucketPullRequest(
+          args.projectKey,
+          args.repoSlug,
+          args.pullRequestId,
+          {
+            title: args.title,
+            description: args.description,
+            toBranch: args.toBranch,
+            reviewers: args.reviewers,
+            version: args.version,
+          }
         );
       case "addBitbucketPullRequestComment":
         return await addBitbucketPullRequestComment(
